@@ -275,4 +275,16 @@ describe("acquired item pointer interaction", () => {
     expect(mockDraggable.start).not.toHaveBeenCalled();
     expect(mockDraggable.submitTransition).toHaveBeenCalled();
   });
+
+  test("dragging the drag handle does not update the current insert and submits it on release", () => {
+    const { getByTestId } = render(<ItemContainer {...defaultProps} acquired={true} inTransition={true} />);
+    const dragHandle = getByTestId("drag-handle");
+    fireEvent(dragHandle, new MouseEvent("pointerdown", { clientX: 10, clientY: 20, bubbles: true, button: 0 }));
+    fireEvent(dragHandle, new MouseEvent("pointermove", { clientX: 50, clientY: 20, bubbles: true }));
+    fireEvent(window, new MouseEvent("pointerup", { bubbles: true }));
+
+    expect(mockDraggable.start).not.toHaveBeenCalled();
+    expect(mockDraggable.updateTransition).not.toHaveBeenCalled();
+    expect(mockDraggable.submitTransition).toHaveBeenCalled();
+  });
 });
