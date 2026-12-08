@@ -451,6 +451,13 @@ function ItemContainerComponent(
   });
 
   function handlePointerInteractionStart(event: PointerEvent, operation: "drag" | "resize") {
+    // The acquired item is a copy that exists only while the current insert transition does. Starting a new
+    // transition from it would replace that one and unmount the copy before the pointer is released.
+    // Releasing the pointer submits the current transition instead, as Enter does.
+    if (acquired) {
+      return;
+    }
+
     const currentItemElement = itemRef.current;
     if (!currentItemElement) {
       console.warn("ItemContainer: itemRef.current is not available on interaction start.");
@@ -476,6 +483,9 @@ function ItemContainerComponent(
   }
 
   const onHandleDndTransitionActive = throttle((event: PointerEvent) => {
+    if (acquired) {
+      return;
+    }
     const coordinates = Coordinates.fromEvent(event, { isRtl: isRtl() });
     draggableApi.updateTransition(
       new Coordinates({

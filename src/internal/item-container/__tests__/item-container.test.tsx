@@ -262,3 +262,17 @@ test("unmount does not discard a transition owned by another item", () => {
   unmount();
   expect(mockDraggable.discardTransition).not.toHaveBeenCalled();
 });
+
+describe("acquired item pointer interaction", () => {
+  afterEach(vi.resetAllMocks);
+
+  test("clicking the drag handle submits the current insert instead of starting a new one", () => {
+    const { getByTestId } = render(<ItemContainer {...defaultProps} acquired={true} inTransition={true} />);
+    const dragHandle = getByTestId("drag-handle");
+    fireEvent(dragHandle, new MouseEvent("pointerdown", { bubbles: true, button: 0 }));
+    fireEvent(window, new MouseEvent("pointerup", { bubbles: true }));
+
+    expect(mockDraggable.start).not.toHaveBeenCalled();
+    expect(mockDraggable.submitTransition).toHaveBeenCalled();
+  });
+});
