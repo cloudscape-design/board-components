@@ -8,29 +8,34 @@ import { DndPageObject } from "./dnd-page-object";
 
 const boardWrapper = createWrapper().findBoard();
 const boardItemHandle = (id: string) => boardWrapper.findItemById(id).findDragHandle().toSelector();
+// Removed items are added to the palette, so the selector must not match palette items.
+const boardItem = (id: string) => boardWrapper.find(`[data-item-id="${id}"]`).toSelector();
 
 describe("items removal", () => {
   for (const isAsync of [true, false]) {
-    const pageUrl = isAsync ? "dnd/engine-a2p-test" : "dnd/engine-a2p-test-async";
+    const pageUrl = isAsync ? "dnd/engine-a2p-test-async" : "dnd/engine-a2p-test";
     test(
       `focus is transitioned after non-last item removal ${isAsync ? "with async onItemsChange" : ""}`,
       setupTest(`/index.html#/${pageUrl}`, DndPageObject, async (page) => {
+        // Each removal must wait for the page to apply the items change,
+        // otherwise the next removal is computed from stale items and restores the removed one.
+
         // Remove Widget F.
         await page.focus(boardItemHandle("F"));
         await page.keys(["Tab", "Enter", "Enter"]);
-        await page.pause(200);
+        await page.waitForExist(boardItem("F"), false);
 
         // Remove Widget J.
         await page.keys(["Tab", "Enter", "Enter"]);
-        await page.pause(200);
+        await page.waitForExist(boardItem("J"), false);
 
         // Remove Widget N.
         await page.keys(["Tab", "Enter", "Enter"]);
-        await page.pause(200);
+        await page.waitForExist(boardItem("N"), false);
 
         // Remove Widget G.
         await page.keys(["Tab", "Enter", "Enter"]);
-        await page.pause(200);
+        await page.waitForExist(boardItem("G"), false);
 
         await expect(page.getGrid()).resolves.toEqual([
           ["A", "B", "C", "D"],
