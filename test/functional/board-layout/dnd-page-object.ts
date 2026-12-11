@@ -96,6 +96,12 @@ export class DndPageObject extends BasePageObject {
     return grid.flatMap((r) => r).filter((id) => id === widgetId);
   }
 
+  // The board applies the new columns from a ResizeObserver, some time after the window is resized.
+  async setWindowSize(size: { width: number; height: number }) {
+    await super.setWindowSize(size);
+    await this.pause(300);
+  }
+
   async focus(selector: string) {
     await this.browser.execute((target) => {
       (document.querySelector(target) as HTMLButtonElement)!.focus();
@@ -176,8 +182,10 @@ export class DndPageObject extends BasePageObject {
   }
 
   // Clicking on a drag/resize handle performs an animation (show the UAP actions, moving the board item).
+  // The UAP buttons follow the animated item, and a click on a moving button can land outside of it.
   // The pause after the click makes the functional test stable.
   async handleClick(selector: string) {
+    await (await this.browser.$(selector)).waitForStable();
     await this.click(selector);
     await this.pause(100);
   }

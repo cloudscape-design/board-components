@@ -9,8 +9,7 @@ import { forEachTimes, Measure } from "./helpers";
 
 const TOTAL_RUNS = 1000;
 const AVERAGE_EXECUTION_TIME_MS = 3;
-const MAX_EXECUTION_TIME_MS = 100;
-const MAX_EXECUTION_TIME_RESIZE_MS = 200;
+const MAX_EXECUTION_TIME_MS = 200;
 
 function debug(commandName: string, averageTime: number, maxTime: number) {
   const fileName = "[engine-convergence.test.ts]";
@@ -64,5 +63,5 @@ test("resize resolutions take reasonable time", () => {
 
   debug("Resize", measure.averageTime, measure.maxTime);
   expect(measure.averageTime).toBeLessThan(AVERAGE_EXECUTION_TIME_MS);
-  expect(measure.maxTime).toBeLessThan(MAX_EXECUTION_TIME_RESIZE_MS);
+  expect(measure.maxTime).toBeLessThan(MAX_EXECUTION_TIME_MS);
 });

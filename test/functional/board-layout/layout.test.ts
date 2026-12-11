@@ -396,7 +396,9 @@ test(
       await page.setWindowSize({ width: 800, height: 800 });
 
       // Increase B height.
-      await page.dragAndDrop(boardWrapper.findItemById("B").findResizeHandle().toSelector(), 0, 200);
+      await page.mouseDown(boardWrapper.findItemById("B").findResizeHandle().toSelector());
+      await page.mouseMove(0, 200);
+      await page.mouseUp();
 
       // Use 4-column layout.
       await page.setWindowSize({ width: 1600, height: 800 });
