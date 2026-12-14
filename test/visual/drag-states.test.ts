@@ -79,7 +79,9 @@ for (let i = 1; i <= 2; i++) {
       i === 1 && expect(await page.fullPageScreenshot()).toMatchImageSnapshot();
 
       await page.mouseUp();
-      await page.windowScrollTo({ top: 600 });
+      // The dragged item has a fixed position. With the window scrolled, the full-page screenshot
+      // sometimes leaves it out. A taller window brings the item into view without scrolling.
+      await page.setWindowHeight(1600);
 
       await page.mouseDown(itemsPaletteWrapper.findItemById("Q").findDragHandle().toSelector());
       i === 2 && expect(await page.fullPageScreenshot()).toMatchImageSnapshot();

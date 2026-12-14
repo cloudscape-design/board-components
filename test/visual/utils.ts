@@ -22,6 +22,11 @@ class DndPageObject extends ScreenshotPageObject {
     await this.browser.keys(["ArrowDown"]);
   }
 
+  async setWindowHeight(height: number) {
+    const { width } = await this.browser.getWindowSize();
+    await this.setWindowSize({ width, height });
+  }
+
   async getElementCenter(selector: string) {
     const targetRect = await this.getBoundingBox(selector);
     const x = Math.round(targetRect.left + targetRect.width / 2);
